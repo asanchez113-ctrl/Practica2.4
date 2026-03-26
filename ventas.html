@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Ventas</h1>
+    <h2>Andrea Sanchez</h2>
+
+    <label for = "nombre">Nombre del producto: </label>
+    <input type = "text" id = "nombre"><br>
+
+    <br><label for = "cantidad">Cantidad: </label>
+    <input id="cantidad" type="number"><br>
+
+    <br><label for="precio">Precio:</label>
+    <input id="precio" type="number"><br>
+
+    <br><label for="imagen">Imagen (URL):</label>
+    <input id="imagen" type="text"><br>
+
+    <br><button onclick="agregarp()">Agregar producto</button>
+
+    <ul id = "lista"></ul>
+
+    <h2>Carrito de compras</h2>
+    <ul id="carrito"></ul>
+    <button onclick="vender()">Vender</button>  
+
+    <script>
+        class Producto {
+            constructor(nombre, cantidad, precio, imagen) {
+                this.nombre = nombre;
+                this.cantidad = cantidad;
+                this.precio = precio;
+                this.imagen = imagen;
+            }
+            get subtotal() {
+                return this.cantidad * this.precio;
+            }
+            set cambiarCantidad(nuevaCantidad) {
+                this.cantidad = nuevaCantidad;
+            }
+            set cambiarPrecio(nuevoPrecio) {
+                this.precio = nuevoPrecio;
+            }
+            set cambiarImagen(nuevaImagen) {
+                this.imagen = nuevaImagen;
+            }
+        }
+         let productos = JSON.parse(localStorage.getItem("productos")) || [];
+        function agregarp() {
+
+            let nombre = document.getElementById("nombre").value;
+            let cantidad = parseInt(document.getElementById("cantidad").value); // para numeros enteros
+            let precio = parseFloat(document.getElementById("precio").value); // para numeros decimales
+            let imagen = document.getElementById("imagen").value;
+
+            let producto = new Producto(nombre, cantidad, precio, imagen);
+            productos.push(producto); // lo guardamod en la lista de productos
+
+            mostrar();
+            guardar();
+        }
+        function mostrar() {
+            let lista = document.getElementById("lista");
+            lista.innerHTML = ""; // borra lo que habia 
+
+            productos.forEach((p, i) => {
+            lista.innerHTML += `<li>${p.nombre} - Cantidad ${p.cantidad} -Precio $${p.precio}<br> <img src="${p.imagen}" width="50"><br>
+                <button onclick="eliminarProducto(${i})"> Eliminar</button>
+                <button onclick="agregarc(${i})">Agregar a el Carrito</button> </li>`;
+            });
+        }
+
+        function eliminarProducto(indice) {
+            productos.splice(indice, 1); // elimina el producto del array
+             guardar(); // guarda los cambios en localStorage
+             mostrar(); // actualiza la lista en pantalla
+        }
+
+         function guardar() {
+           localStorage.setItem("productos", JSON.stringify(productos));
+            }
+            mostrar(); // para mostrar los productos guardados al cargar la pagina
+
+        let carrito = [];
+        function agregarc(indice) {
+            let producto = productos[indice];
+            carrito.push({
+                nombre: producto.nombre,
+                precio: producto.precio,
+                cantidad: 1 
+            });
+            mostrarCarrito();
+        }
+        function mostrarCarrito() {
+            let lista = document.getElementById("carrito");
+            let total = 0;
+            lista.innerHTML = ""; // borra lo que habia
+
+            carrito.forEach((p, i) => {
+                 let subtotal = p.precio * p.cantidad;
+                 total += subtotal;
+
+                 lista.innerHTML += `
+                 <li> 
+                 ${p.nombre} - $${p.precio} x ${p.cantidad} <button onclick="eliminarDelCarrito(${i})">Eliminar</button>
+                     </li>`;
+            });
+           
+        }
+
+        function vender() {
+            if (carrito.length === 0) {
+                alert("El carrito está vacío");
+                return;
+            }
+            alert("Venta realizada por un total de $ " + carrito.reduce((total, p) => total + p.precio * p.cantidad, 0));
+            carrito = [];
+            mostrarCarrito();
+            guardar(); 
+            mostrar();
+        }
+            function eliminarDelCarrito(indice) {
+             carrito.splice(indice, 1);
+             mostrarCarrito();
+            }
+
+            function agregarc(indice) {
+              let producto = productos[indice];
+              carrito.push(producto);
+              mostrarCarrito();
+            }
+
+
+
+    
+
+
+
+
+    </script>
+</body>
+</html>
